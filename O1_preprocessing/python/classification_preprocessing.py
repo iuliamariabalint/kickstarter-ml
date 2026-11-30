@@ -84,7 +84,7 @@ print(ds_final['outcome'].value_counts())
 print("\nNumar predictori:", x.shape[1])
 
 # SALVAM DATASET-UL PREPROCESAT INTR-UN FISIER CSV
-ds_final.to_csv("Kickstarter_Preprocessed_Numeric.csv", index=False)
+ds_final.to_csv("kickstarter-ml/data/Kickstarter_Preprocessed_Classification.csv", index=False)
 
 # VIZUALIZAM DISTRIBUTIA CLASELOR
 class_counts = ds_final['outcome'].value_counts()
