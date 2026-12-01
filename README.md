@@ -1,4 +1,3 @@
-# kickstarter-ml
 # Kickstarter Data Analysis
 
 A university project developed for the **Data Modeling and Analysis for Management Decisions** course (MADDM).
@@ -13,35 +12,96 @@ The original dataset contains **378,661 crowdfunding campaigns and 15 attributes
 
 ## Project Objectives
 
-### O1 – Data Preprocessing ✅ Completed
+### O1 – Data Preprocessing
 
 **Goal:** Prepare the Kickstarter dataset for machine learning.
 
-The preprocessing workflow was implemented in **RapidMiner** and reproduced programmatically using **Python (pandas)**.
+The preprocessing workflows for classification and regression were implemented in **RapidMiner** and reproduced programmatically using **Python (pandas)**.
 
 Main preprocessing steps:
+
 - Generated additional features: campaign duration, launch year, and launch month.
 - Removed campaigns without a final outcome and records with invalid launch dates.
 - Combined unsuccessful campaign states into a single class for binary classification.
 - Selected relevant features and excluded attributes that could introduce data leakage.
 - Converted categorical attributes into numerical features using dummy encoding.
+- Adapted the preprocessing workflow for regression by selecting a numerical target variable.
 
-**Final dataset:**
+**Final datasets:**
+
+**Binary classification:**
 - 372,293 records
 - 226 numerical predictors
-- 1 target variable (`outcome`)
+- Target variable: `outcome`
 - Two classes: `successful` and `not successful`
 
-### O2 – Machine Learning Models ⏳ 
+**Regression:**
+- 372,293 records
+- 226 numerical predictors
+- Target variable: `usd_pledged_real` (total pledged amount in USD)
+- Excluded post-launch attributes that could introduce data leakage.
+
+### O2 – Machine Learning Models
 
 **Goal:** Develop and evaluate models for two distinct machine learning problems.
 
-### O3 – Data Visualization ⏳ To Do
+The models were developed and evaluated in **RapidMiner**, with additional implementations in **Python (scikit-learn)**.
+
+**Problem 1 – Binary Classification**
+
+Predict whether a Kickstarter campaign will be successful using a **Decision Tree Classifier**.
+
+- Target variable: `outcome`
+- Tested different tree depths, splitting criteria, and prepruning configurations.
+- Evaluated using stratified 10-fold cross-validation.
+- Metrics: Accuracy, Precision, Recall, F1-score, and ROC AUC.
+
+The best evaluated RapidMiner configuration used the **Gini index** and a maximum tree depth of **20**.
+
+| Metric | RapidMiner | Python |
+|---|---:|---:|
+| Accuracy | 67.28% | 68.80% |
+| Precision | 57.97% | 59.25% |
+| Recall | 33.07% | 42.59% |
+| F1-score | 42.10% | 49.56% |
+| ROC AUC | 0.668 | 0.7147 |
+
+**Problem 2 – Regression**
+
+Predict the amount pledged to a Kickstarter campaign (`usd_pledged_real`) using a **Random Forest Regressor**.
+
+- Tested different tree depths and prepruning configurations.
+- Compared regression with and without a logarithmic transformation of the target variable.
+- Evaluated using 10-fold cross-validation.
+- Metrics: MAE, RMSE, RRSE, and Squared Correlation.
+
+**Results for the selected Random Forest configurations:**
+
+| Experiment | Platform | MAE (USD) | RMSE (USD) |
+|---|---|---:|---:|
+| Test 3 – Without log | RapidMiner | 12,459.80 | 86,570.93 |
+| Test 3 – Without log | Python | 12,333.69 | 85,170.29 |
+| Test 4 – With log | RapidMiner | 8,969.36 | 88,062.63 |
+| Test 4 – With log | Python | 8,964.71 | 86,301.52 |
+
+The logarithmic transformation significantly reduced MAE but slightly increased RMSE in both implementations, highlighting a trade-off between different error metrics.
+
+The Python implementations and their evaluation results are available in the `O2_modeling` directory.
+
+### O3 – Data Visualization - To Do
 
 **Goal:** Explore and visualize the Kickstarter dataset through an analytical dashboard.
+
+## Python Dependencies
+
+The Python implementations use **pandas, NumPy, matplotlib, and scikit-learn**.
+
+The required libraries can be installed using:
+
+`pip install -r requirements.txt`
 
 ## Dataset Availability
 
 The original Kickstarter dataset is available on Kaggle through the link provided above.
 
-Large CSV files are not included in this repository. The preprocessing scripts can be used to reproduce the prepared dataset from the original source.
+Large CSV files are not included in this repository. The preprocessing scripts can be used to reproduce the prepared datasets from the original source.
