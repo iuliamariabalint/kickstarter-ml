@@ -4,14 +4,9 @@ from dash import Dash, dcc, html, Input, Output
 
 ds = pd.read_csv("kickstarter-ml/data/Kickstarter_Visualization.csv")
 
-# print("Dimensiune ds: ", ds.shape)
 
 #Excludem campaniile lansate dupa 2017 deoarece sunt incomplete
 ds = ds[(ds['launch_year'] <= 2017)].copy()
-
-# print("\nDimensiunea dupa filtrare:", ds.shape)
-# print("\nDistributia anilor de lansare:",ds['launch_year'].value_counts())
-# print("\nDistributia rezultatelor:",ds['outcome'].value_counts())
 
 # Mapam codurile tarilor la denumirile complete
 country_names = {
@@ -40,103 +35,6 @@ country_names = {
     'N,0"': 'Unknown country'
 }
 
-#Calculam rata de succes pentru fiecare categorie
-success_by_category = (
-    ds.groupby('main_category')['is_successful']
-    .mean()
-    .reset_index()
-)
-
-# print(success_by_category)
-
-#Grafic cu bare orizontale pentru rata de succes pe categorii
-fig = px.bar(
-    success_by_category,
-    x='is_successful',
-    y='main_category',
-    orientation='h',
-    labels={'is_successful': 'Success Rate', 'main_category': 'Main Category'},
-    title='Kickstarter Success Rate by Category'
-)
-
-#Afisam rata de succes la capatul barelor ca procent si lasam spatiu pentru etichete
-fig.update_xaxes(tickformat='.0%')
-fig.update_traces(texttemplate='%{x:.2%}', textposition='outside')
-max_rate = success_by_category['is_successful'].max()
-fig.update_xaxes(range=[0, max_rate * 1.15])
-
-fig.update_yaxes(categoryorder='total ascending')
-
-# fig.show()
-
-# Calculam numarul de campanii lansate in fiecare an
-
-campaigns_by_year = (
-    ds.groupby('launch_year')
-    .size()
-    .reset_index(name='campaign_count')
-    .sort_values(by='launch_year')
-)
-
-# print(campaigns_by_year)
-
-# Grafic liniar - evolutia numarului de campanii pe ani
-fig_year = px.line(
-    campaigns_by_year,
-    x='launch_year',
-    y='campaign_count',
-    labels={'launch_year': 'Launch Year', 'campaign_count': 'Number of Campaigns'},
-    title='Kickstarter Campaigns by Year'
-)
-# Afisam numarul de campanii in fiecare an
-fig_year.update_xaxes(dtick=1)
-# fig_year.show()
-
-#Calculam mediile financiare pentru fiecare categorie principala
-funding_by_category = (
-    ds.groupby('main_category')
-    .agg({'usd_goal_real': 'mean', 'usd_pledged_real': 'mean'})
-    .reset_index()
-)
-
-# print(funding_by_category.round(2))
-
-# Scatter Plot - obiectivul mediu vs finantarea medie pentru fiecare categorie principala
-fig_funding = px.scatter(
-    funding_by_category,
-    x='usd_goal_real',
-    y='usd_pledged_real',
-    hover_name='main_category',
-    labels={'usd_goal_real': 'Average Funding Goal (USD)', 'usd_pledged_real': 'Average Pledged Amount (USD)'},
-    title='Average Funding Goal vs Average Pledged Amount by Category'
-)
-# Adaptam axa X la obiectivul maxim din datele filtrate
-max_goal = funding_by_category['usd_goal_real'].max()
-fig_funding.update_xaxes(range=[0, max_goal * 1.1])
-fig_funding.update_traces(marker=dict(size=10))
-
-# fig_funding.show()
-
-# Calculam numarul de campanii pentru fiecare rezultat
-outcome_counts = (
-    ds.groupby('outcome')
-    .size()
-    .reset_index(name='campaign_count')
-)
-
-# print(outcome_counts)
-
-#Donut Chart - distributia rezultatelor campaniilor
-fig_outcome = px.pie(
-    outcome_counts,
-    names='outcome',
-    values='campaign_count',
-    hole=0.55,
-    title='Kickstarter Campaign Outcomes'
-)
-fig_outcome.update_traces(texttemplate='%{label}<br>%{percent:.2%}', textposition='outside')
-# fig_outcome.show()
-
 #Cream aplicatia Dash pentru vizualizare interactiva
 app = Dash(__name__)
 
@@ -159,10 +57,10 @@ app.layout = html.Div([
             )
         ], style = {'width': '300px', 'margin': '20px auto'}),
     html.Div([
-        dcc.Graph(id='success-chart', figure=fig),
-        dcc.Graph(id='year-chart', figure=fig_year),
-        dcc.Graph(id='funding-chart', figure=fig_funding),
-        dcc.Graph(id='outcome-chart', figure=fig_outcome)
+        dcc.Graph(id='success-chart'),
+        dcc.Graph(id='year-chart'),
+        dcc.Graph(id='funding-chart'),
+        dcc.Graph(id='outcome-chart')
     ], style={'display': 'grid', 
               'grid-template-columns': 'minmax(0, 1fr) minmax(0, 1fr)', 
               'gap': '20px'})
@@ -205,7 +103,7 @@ def update__charts(selected_country):
         y='main_category',
         orientation='h',
         labels={'is_successful': 'Success Rate', 'main_category': 'Main Category'},
-        title=f'Kickstarter Success Rate by Category ({display_country})'
+        title='Kickstarter Success Rate by Category'
     )
     updated_fig.update_xaxes(tickformat='.0%')
     updated_fig.update_traces(texttemplate='%{x:.2%}', textposition='outside')
@@ -227,7 +125,7 @@ def update__charts(selected_country):
     x='launch_year',
     y='campaign_count',
     labels={'launch_year': 'Launch Year', 'campaign_count': 'Number of Campaigns'},
-    title=f'Kickstarter Campaigns by Year ({display_country})'
+    title='Kickstarter Campaigns by Year'
     )
     updated_year.update_xaxes(dtick=1)
 
@@ -244,7 +142,7 @@ def update__charts(selected_country):
     y='usd_pledged_real',
     hover_name='main_category',
     labels={'usd_goal_real': 'Average Funding Goal (USD)', 'usd_pledged_real': 'Average Pledged Amount (USD)'},
-    title=f'Average Funding Goal vs Average Pledged Amount by Category ({display_country})'
+    title='Average Funding Goal vs Average Pledged Amount by Category'
     )
 
     max_goal = funding_by_category['usd_goal_real'].max()
@@ -264,7 +162,7 @@ def update__charts(selected_country):
     names='outcome',
     values='campaign_count',
     hole=0.55,
-    title=f'Kickstarter Campaign Outcomes ({display_country})'
+    title='Kickstarter Campaign Outcomes'
     )
     updated_outcome.update_traces(texttemplate='%{label}<br>%{percent:.2%}', textposition='outside')
     return updated_fig, updated_year, updated_funding, updated_outcome
