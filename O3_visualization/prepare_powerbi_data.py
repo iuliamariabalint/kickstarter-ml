@@ -1,3 +1,10 @@
+"""
+O3 - Kickstarter Data Preparation for Visualization
+
+Acest script pregateste setul de date Kickstarter Projects
+pentru realizarea rapoartelor in Power BI si Python Dash.
+"""
+
 import pandas as pd
 
 ds = pd.read_csv("kickstarter-ml/data/ks-projects-201801.csv")
