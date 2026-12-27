@@ -88,13 +88,49 @@ The logarithmic transformation significantly reduced MAE but slightly increased 
 
 The Python implementations and their evaluation results are available in the `O2_modeling` directory.
 
-### O3 – Data Visualization - To Do
+### O3 – Data Visualization
 
-**Goal:** Explore and visualize the Kickstarter dataset through an analytical dashboard.
+This stage focuses on exploring and visualizing Kickstarter campaign data using Power BI and Python.
+
+### Data Preparation
+
+The `O3_visualization/prepare_powerbi_data.py` script prepares the dataset for visualization, retaining relevant categorical, temporal, and financial attributes.
+
+The analysis covers campaigns launched between 2009 and 2017, excluding the incomplete 2018 period. The resulting dataset contains **372,291 campaigns**.
+
+### Power BI Dashboard
+
+The Power BI report contains four visualizations:
+
+- **Bar chart:** Success rates across Kickstarter main categories.
+- **Line chart:** Number of campaigns launched each year.
+- **Scatter plot:** Average funding goals versus average pledged amounts by category.
+- **Donut chart:** Distribution of successful and unsuccessful campaigns.
+
+A country slicer allows interactive filtering of all four charts.
+
+### Python Dashboard – Plotly and Dash (Bonus)
+
+The same analysis is implemented programmatically using Plotly and Dash.
+
+The dashboard displays four interactive charts on a single web page. A country dropdown allows users to filter the dataset, automatically recalculating all four visualizations.
+
+Country codes are mapped to readable names. Records with unidentified countries are labeled `Unknown country`.
+### Running the Python Dashboard
+Run the interactive dashboard:
+
+```powershell
+python kickstarter-ml/O3_visualization/Kickstarter_Dashboard.py
+```
+
+Open the dashboard in your browser:
+
+`http://127.0.0.1:8050/`
+
 
 ## Python Dependencies
 
-The Python implementations use **pandas, NumPy, matplotlib, and scikit-learn**.
+The Python implementations use **pandas, NumPy, matplotlib, scikit-learn, dash and plotly**.
 
 The required libraries can be installed using:
 
